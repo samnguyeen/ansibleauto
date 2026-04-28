@@ -1,0 +1,46 @@
+- include: variables.yml
+
+- name: OS | set rc.local file
+  template:
+    src: rc.local.j2
+    dest: /etc/rc.local
+    owner: root
+    group: root
+    mode: 0755
+
+- name: OS | set sysctl.conf file
+  template:
+    src: sysctl.conf.j2
+    dest: /etc/sysctl.conf
+
+- name: OS | apply system variables
+  shell: "sysctl -p"
+
+- name: OS | apply rc.local
+  shell: "/etc/rc.local"
+
+- name: OS | Set discard,noatime,nodirtime
+  replace:
+    path: /etc/fstab
+    regexp: "(.*\\/.*ext4)(?!\\s*noatime,nodiratime)\\s*(.*)"
+    replace: '\1 noatime,nodiratime,\2'
+
+- name: OS | apply new mount options
+  shell: "mount -av"
+  args:
+    warn: false
+
+- name: OS | disable transparent hugpages on boot
+  lineinfile:
+    dest: /etc/default/grub
+    regexp: "GRUB_CMDLINE_LINUX_DEFAULT="
+    line: "GRUB_CMDLINE_LINUX_DEFAULT=\"transparent_hugepage=never quiet splash\""
+#
+#- name: OS | disable mlocate, locate >> Temporary remove by upgrade 20.04
+#  file:
+#    dest: "{{ item }}"
+#    mode: 0644
+#    state: file
+#  with_items:
+#    - /etc/cron.daily/mlocate
+#    - /etc/cron.daily/locate

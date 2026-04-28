@@ -1,0 +1,26 @@
+- name: Update domain port for http hosts
+  lineinfile:
+    dest: /etc/nginx/sites-enabled/{{ item }}.local.conf
+    regexp: "^#   listen 443 ssl;"
+    line: "   listen 443 ssl;"
+  with_items: "{{ httpshost }}"
+  notify:
+    - restart nginx
+
+- name: Update domain self signed for http hosts
+  lineinfile:
+    dest: /etc/nginx/sites-enabled/{{ item }}.local.conf
+    regexp: "^#   include snippets/self-signed.conf;"
+    line: "   include snippets/self-signed.conf;"
+  with_items: "{{ httpshost }}"
+  notify:
+    - restart nginx
+
+- name: Update domain ssl params for http hosts
+  lineinfile:
+    dest: /etc/nginx/sites-enabled/{{ item }}.local.conf
+    regexp: "^#   include snippets/ssl-params.conf;"
+    line: "   include snippets/ssl-params.conf;"
+  with_items: "{{ httpshost }}"
+  notify:
+    - restart nginx

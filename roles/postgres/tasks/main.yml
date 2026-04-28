@@ -1,0 +1,56 @@
+- include: variables.yml
+
+- name: Postgres | Install Postgres
+  apt:
+    pkg:
+      - postgresql-{{postgres_version}}
+    state: present
+    update_cache: no
+
+# Tweaks:
+# - autovacuum_max_workers = MAX(3, Memory/60MB)
+# - shared_buffers = (Memory/32KB) (E.g: 16GB => 542MB)
+# - wal_buffers = 16MB Default => Higher if there're a lot of concurrent connections
+# - effective_cache_size = (Memory/16KB) (E.g: 16GB => 1GB)
+# - maintenance_work_mem = (Memory/60KB) (E.g: 16GB => 256 MB)
+# - max_connections = MAX(Memory/9MB, 5000) (E.g: 16GB => 1820)
+
+- name: Postgres | Tweak shared_buffered
+  lineinfile:
+    dest: /etc/postgresql/{{postgres_version}}/main/postgresql.conf 
+    regexp: "^#*shared_buffers = "
+    line: "shared_buffers = 1GB"
+  notify:
+    - restart postgres
+
+- name: Postgres | Tweak wal_buffers
+  lineinfile:
+    dest: /etc/postgresql/{{postgres_version}}/main/postgresql.conf 
+    regexp: "^#*wal_buffers = "
+    line: "wal_buffers = 64MB"
+  notify:
+    - restart postgres
+
+- name: Postgres | Tweak effective_cache_size
+  lineinfile:
+    dest: /etc/postgresql/{{postgres_version}}/main/postgresql.conf 
+    regexp: "^#*effective_cache_size = "
+    line: "effective_cache_size = 4GB"
+  notify:
+    - restart postgres
+
+- name: Postgres | Tweak work_mem
+  lineinfile:
+    dest: /etc/postgresql/{{postgres_version}}/main/postgresql.conf 
+    regexp: "^#*work_mem = "
+    line: "work_mem = 4MB"
+  notify:
+    - restart postgres
+
+- name: Postgres | Tweak maintenance_work_mem
+  lineinfile:
+    dest: /etc/postgresql/{{postgres_version}}/main/postgresql.conf 
+    regexp: "^#*maintenance_work_mem = "
+    line: "maintenance_work_mem = 256MB"
+  notify:
+    - restart postgres

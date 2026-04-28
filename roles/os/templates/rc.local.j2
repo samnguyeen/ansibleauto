@@ -1,0 +1,15 @@
+#!/bin/sh -e
+
+set +e
+echo 2 > /sys/block/sda/queue/rq_affinity
+echo 256 > /sys/block/sda/queue/nr_requests
+echo noop > /sys/block/sda/queue/scheduler
+echo none > /sys/block/sda/queue/scheduler
+echo 256 > /sys/block/sda/queue/read_ahead_kb
+echo never > /sys/kernel/mm/transparent_hugepage/enabled
+echo 0 > /sys/block/vda/queue/rotational
+echo 0 > /sys/devices/system/cpu/intel_pstate/no_turbo
+echo 1 > /sys/devices/system/cpu/cpufreq/boost
+set -e
+
+exit 0

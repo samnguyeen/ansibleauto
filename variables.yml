@@ -1,0 +1,59 @@
+- name: virtualhosts
+  set_fact:
+    virtualhosts: [
+      'abbott',
+      'm242p1',
+      'm243p1',
+      'kootoro',
+      'richs',
+      'routine',
+      'ocb',
+      'm242b2b'
+    ]
+
+- name: httpshost
+  set_fact:
+    httpshost: [
+      'abbott',
+      'richs',
+      'm242p1',
+      'm243p1',
+      'routine',
+      'ocb',
+      'm242b2b'
+    ]
+
+- name: wordpresshosts
+  set_fact:
+    wordpresshosts: [
+    ]
+
+- name: laravelhosts
+  set_fact:
+    laravelhosts: [
+      'callcenter'
+    ]
+
+- name: host
+  set_fact:
+    host: '192.168.1.207'
+
+- name: nginx_user
+  set_fact:
+    nginx_user: 'sam'
+
+- name: number_of_cores
+  set_fact:
+    number_of_cores: '8'
+
+- name: php_version
+  set_fact:
+    php_version: '7.4'
+
+- name: elasticsearch_version
+  set_fact:
+    elasticsearch_version: '7'
+
+- name: postgres_version
+  set_fact:
+    postgres_version: '11'

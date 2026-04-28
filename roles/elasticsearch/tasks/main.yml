@@ -1,0 +1,36 @@
+- include: variables.yml
+
+- name: ElasticSearch | Clear old folder
+  file:
+    dest: "/var/lib/elasticsearch"
+    state: absent
+  ignore_errors: true
+
+- name: ElasticSearch | Download ElasticSearch Deb
+  become: true
+  become_user: root
+  shell: 
+    cmd: "{{ item }}"
+    chdir: /tmp
+  with_items:
+    - wget https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{elasticsearch_version}}.deb
+    - wget https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{elasticsearch_version}}.deb.sha512
+    - shasum -a 512 -c elasticsearch-{{elasticsearch_version}}.deb.sha512
+    - yes | dpkg -i elasticsearch-{{elasticsearch_version}}.deb
+
+- name: ElasticSearch | config memory
+  lineinfile:
+    dest: /etc/elasticsearch/jvm.options
+    regexp: "^-Xms"
+    line: "-Xms1g"
+
+- name: ElasticSearch | config memory
+  lineinfile:
+    dest: /etc/elasticsearch/jvm.options
+    regexp: "^-Xmx"
+    line: "-Xmx1g"
+
+- name: ElasticSearch | start ElasticSearch
+  service: 
+    name: elasticsearch
+    state: restarted

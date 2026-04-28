@@ -1,0 +1,11 @@
+- hosts: web
+  become_user: root
+  become: true
+  roles: 
+    - {role: disable-webservices, tags: ['web']}
+
+- hosts: web
+  become_user: root
+  become: true
+  roles: 
+    - {role: nginx-shopify, tags: ['web']}

@@ -1,0 +1,56 @@
+- include: variables.yml
+
+- name: Xdebug | On
+  file:
+    src: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    dest: /etc/php/{{php_version}}/fpm/conf.d/20-xdebug.ini
+    state: link
+  notify:
+    - restart php
+
+- name: Xdebug | On
+  file:
+    src: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    dest: /etc/php/{{php_version}}/cli/conf.d/20-xdebug.ini
+    state: link
+  notify:
+    - restart php
+
+- name: Xdebug | On | set profiler_output_dir
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    regexp: "xdebug.output_dir="
+    line: "xdebug.output_dir=\"/var/log/xdebug\""
+  notify:
+    - restart php
+
+- name: Xdebug | On | set xdebug.mode
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    regexp: "xdebug.mode="
+    line: "xdebug.mode=debug"
+  notify:
+    - restart php
+
+- name: Xdebug | On | set xdebug.start_with_request
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    regexp: "xdebug.start_with_request="
+    line: "xdebug.start_with_request=trigger"
+  notify:
+    - restart php
+
+- name: Xdebug | On | set xdebug.start_with_request
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/xdebug.ini
+    regexp: "xdebug.client_port="
+    line: "xdebug.client_port=9000"
+  notify:
+    - restart php
+ 
+- name: Xdebug | On | Create log Folder
+  file:
+    dest: /var/log/xdebug
+    state: directory
+    force: yes
+    mode: 0777

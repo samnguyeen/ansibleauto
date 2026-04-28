@@ -1,0 +1,31 @@
+- include: variables.yml
+
+- name: Varnish | install varnish
+  apt:
+    pkg:
+      - varnish
+    state: present
+    update_cache: no
+
+- name: Varnish | setup default.vcl
+  lineinfile:
+    dest: /lib/systemd/system/varnish.service
+    regexp: "^ExecStart="
+    line: "ExecStart=/usr/sbin/varnishd -j unix,user=vcache -F -a :80 -T localhost:6082 -f /etc/varnish/default.vcl -S /etc/varnish/secret -s malloc,256m -t 2592000"
+  notify: 
+    - restart varnish
+
+- name: Varnish | setup default.vcl
+  lineinfile:
+    dest: /etc/default/varnish
+    regexp: "^DAEMON_OPTS="
+    line: "DAEMON_OPTS=\"-a :80 \\"
+  notify: 
+    - restart varnish
+
+- name: Varnish | setup startup script
+  template:
+    src: default.vcl.j2
+    dest: /etc/varnish/default.vcl
+  notify: 
+    - restart varnish

@@ -1,0 +1,39 @@
+- include: variables.yml
+
+- name: MySQL | Set root password
+  shell: "{{ item }}"
+  with_items:
+    - echo "mysql-server-core-5.7 mysql-server/root_password password 1" | debconf-set-selections
+    - echo "mysql-server-core-5.7 mysql-server/root_password_again password 1" | debconf-set-selections
+
+- name: MySQL | Install MySQL
+  apt:
+    name: "{{ item }}"
+    state: present
+    update_cache: no
+  with_items:
+    - mysql-server-5.7
+    - mysql-client-5.7
+
+- name: MySQL | Add permission for mysql data directory
+  file:
+    dest: /var/lib/mysql
+    owner: root
+    group: root
+    mode: 0777
+    state: directory
+
+- name: MySQL | Add permission for mysql log file
+  file:
+    dest: /var/log/mysql/error.log
+    owner: root
+    group: root
+    mode: 0777
+    state: file
+
+- name: MySQL | Setup my.cnf
+  template:
+    src: my.cnf.j2
+    dest: /etc/mysql/my.cnf
+  notify:
+    - restart mysql

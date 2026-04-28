@@ -1,0 +1,37 @@
+- include: variables.yml
+
+- name: Enable Webservices | Start MySQL
+  service:
+    name: 'mysql'
+    state: started
+    enabled: yes
+
+- name: Enable Webservices | Start PHP-FPM
+  service:
+    name: 'php{{ php_version }}-fpm'
+    state: started
+    enabled: yes
+
+# - name: Enable Webservices | Start Redis
+#   service:
+#     name: 'redis-server'
+#     state: started
+#     enabled: no
+
+- name: Enable Webservices | Start Varnish
+  service:
+    name: 'varnish'
+    state: started
+    enabled: yes
+
+- name: Enable Webservices | Start ElastciSearch
+  service:
+    name: 'elasticsearch'
+    state: started
+    enabled: yes
+
+- name: Enable Webservices | Stop Postgresql
+  service:
+    name: 'postgresql'
+    state: stopped
+    enabled: no

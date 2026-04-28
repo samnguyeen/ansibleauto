@@ -1,0 +1,78 @@
+- include: variables.yml
+
+- name: Redis | Add Redis Repo
+  apt_repository:
+    repo: ppa:chris-lea/redis-server
+    state: present
+    update_cache: no
+
+- name: Redis | Install Redis
+  apt:
+    pkg:
+      - build-essential
+      - tcl
+      - redis-server
+    state: present
+    update_cache: no
+
+- name: Redis | Ensure Configuration
+  template:
+    src: redis.conf.j2
+    dest: /etc/redis/redis.conf
+    owner: root
+    group: root
+    mode: 0644
+  notify: restart redis
+
+- name: Redis | Set max memory
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*maxmemory "
+    line: "maxmemory 256M"
+
+- name: Redis | Set max memory policy
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*maxmemory-policy"
+    line: "maxmemory-policy allkeys-lru"
+
+- name: Redis | Set lazyfree-lazy-eviction
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*lazyfree-lazy-eviction"
+    line: "lazyfree-lazy-eviction yes"
+
+- name: Redis | Set lazyfree-lazy-expire
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*lazyfree-lazy-expire"
+    line: "lazyfree-lazy-expire yes"
+
+- name: Redis | Set lazyfree-lazy-server-del
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*lazyfree-lazy-server-del"
+    line: "lazyfree-lazy-server-del yes"
+
+- name: Redis | Set replica-lazy-flush
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*replica-lazy-flush"
+    line: "replica-lazy-flush yes"
+
+- name: Redis | Set lazyfree-lazy-user-del
+  lineinfile:
+    dest: /etc/redis/redis.conf
+    regexp: "^#*lazyfree-lazy-user-del"
+    line: "lazyfree-lazy-user-del yes"
+
+- name: Redis | start redis
+  service:
+    name: redis-server
+    enabled: yes
+    state: restarted
+
+- name: Redis | start redis at boot
+  become: true
+  become_user: root
+  shell: "systemctl enable redis-server"

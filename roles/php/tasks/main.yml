@@ -1,0 +1,287 @@
+- include: variables.yml
+
+- name: PHP | add ondrej repository
+  apt_repository:
+    repo: ppa:ondrej/php
+    state: present
+    update_cache: no
+
+- name: Update repository after added
+  command: apt update
+  become: yes
+  become_user: root
+
+- name: PHP | install php
+  apt:
+    pkg:
+      - php{{php_version}}
+      - php{{php_version}}-cli
+      - php{{php_version}}-fpm
+      - php{{php_version}}-bcmath
+      - php{{php_version}}-mbstring
+      - php{{php_version}}-curl
+      - php{{php_version}}-dom
+      - php{{php_version}}-intl
+      - php{{php_version}}-xml
+      - php{{php_version}}-xsl
+      - php{{php_version}}-zip
+      - php{{php_version}}-opcache
+      - php{{php_version}}-soap
+      - php{{php_version}}-iconv
+      - php{{php_version}}-gd
+      - php{{php_version}}-mysql
+      - php{{php_version}}-xdebug
+      - php{{php_version}}-apcu
+      - composer
+    state: present
+    update_cache: no
+
+  ignore_errors: yes
+
+- name: PHP | link cli script
+  file:
+    src: /usr/bin/php{{php_version}}
+    dest: /usr/bin/php
+    state: link
+    force: yes
+
+- name: PHP | increase memory limit
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^memory_limit = "
+    line: "memory_limit = 1024M"
+  notify:
+    - restart php
+
+- name: PHP | increase post max size
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^;*post_max_size = "
+    line: "post_max_size = 200M"
+  notify:
+    - restart php
+
+- name: PHP | increase upload max file size
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^;*upload_max_filesize = "
+    line: "upload_max_filesize = 200M"
+  notify:
+    - restart php
+
+- name: PHP | increase upload realpath_cache_size
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^;*realpath_cache_size = "
+    line: "realpath_cache_size = 10M"
+  notify:
+    - restart php
+
+- name: PHP | increase upload realpath_cache_ttl
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^;*realpath_cache_ttl = "
+    line: "realpath_cache_ttl = 7200"
+  notify:
+    - restart php
+
+- name: PHP | process_control_timeout
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php-fpm.conf
+    regexp: "^;*process_control_timeout = "
+    line: "process_control_timeout = 30s"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache enable
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.enable="
+    line: "opcache.enable=1"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache enable_cli
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.enable_cli="
+    line: "opcache.enable_cli=1"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache memory_consumption
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.memory_consumption="
+    line: "opcache.memory_consumption=512"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache max_accelerated_files
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.max_accelerated_files="
+    line: "opcache.max_accelerated_files=1000000"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache validate_timestamps
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.validate_timestamps="
+    line: "opcache.validate_timestamps=1"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache revalidate_freq
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.revalidate_freq="
+    line: "opcache.revalidate_freq=2"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache interned_strings_buffer
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.interned_strings_buffer="
+    line: "opcache.interned_strings_buffer=24"
+  notify:
+    - restart php
+
+- name: PHP | configure opcache file_update_protection
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+    regexp: "^;*opcache.file_update_protection="
+    line: "opcache.file_update_protection=0"
+  notify:
+    - restart php
+
+- name: PHP | configure apcu enabled
+  lineinfile:
+    dest: /etc/php/{{php_version}}/mods-available/apcu.ini
+    regexp: "^;*apc.enabled="
+    line: "apc.enabled=1"
+  notify:
+    - restart php
+
+# fast_shutdown was removed from php{{php_version}}
+#- name: PHP | configure opcache fast_shutdown
+#  lineinfile:
+#    dest: /etc/php/{{php_version}}/mods-available/opcache.ini
+#    regexp: "^;*opcache.fast_shutdown="
+#    line: "opcache.fast_shutdown=1"
+#  notify:
+#    - restart php
+
+- name: PHP | set listen owner
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*user ="
+    line: "user = {{ nginx_user }}"
+  notify:
+    - restart php
+
+- name: PHP | set listen owner
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*group ="
+    line: "group = {{ nginx_user }}"
+  notify:
+    - restart php
+
+- name: PHP | set listen owner
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*listen.owner ="
+    line: "listen.owner = {{ nginx_user }}"
+  notify:
+    - restart php
+
+- name: PHP | set listen group
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*listen.group ="
+    line: "listen.group = {{ nginx_user }}"
+  notify:
+    - restart php
+
+- name: PHP | set listen mode
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*listen.mode ="
+    line: "listen.mode = 0660"
+  notify:
+    - restart php
+
+- name: PHP | set proces manager mode
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm = "
+    line: "pm = ondemand"
+  notify:
+    - restart php
+
+- name: PHP | set max_children
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm.max_children = "
+    line: "pm.max_children = 50"
+  notify:
+    - restart php
+
+- name: PHP | set start_servers
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm.start_servers = "
+    line: "pm.start_servers = 10"
+  notify:
+    - restart php
+
+- name: PHP | set min_spare_servers
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm.min_spare_servers = "
+    line: "pm.min_spare_servers = 10"
+  notify:
+    - restart php
+
+- name: PHP | set max_spare_servers
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm.max_spare_servers = "
+    line: "pm.max_spare_servers = 10"
+  notify:
+    - restart php
+
+- name: PHP | set process_idle_timeout
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "pm.process_idle_timeout = "
+    line: "pm.process_idle_timeout = 600s"
+  notify:
+    - restart php
+
+- name: PHP | set max_requests
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "pm.max_requests = "
+    line: "pm.max_requests = 1000"
+  notify:
+    - restart php
+
+- name: PHP | set status path
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/pool.d/www.conf
+    regexp: "^;*pm.status_path"
+    line: "pm.status_path = /status"
+  notify:
+    - restart php
+
+- name: PHP | Set Session Lifetime to 1 month
+  lineinfile:
+    dest: /etc/php/{{php_version}}/fpm/php.ini
+    regexp: "^;*session.gc_maxlifetime"
+    line: "session.gc_maxlifetime=2592000"
+  notify:
+    - restart php

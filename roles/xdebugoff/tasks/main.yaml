@@ -1,0 +1,15 @@
+- include: variables.yml
+
+- name: Xdebug | Off
+  file:
+    dest: /etc/php/{{ php_version }}/fpm/conf.d/20-xdebug.ini
+    state: absent
+  notify:
+    - restart php
+
+- name: Xdebug | Off
+  file:
+    dest: /etc/php/{{ php_version }}/cli/conf.d/20-xdebug.ini
+    state: absent
+  notify:
+    - restart php

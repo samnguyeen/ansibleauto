@@ -1,0 +1,131 @@
+- include: variables.yml
+
+- name: NginX | install nginx
+  apt:
+    name: "{{ item }}"
+  with_items:
+    - nginx
+
+- name: NginX | delete all virtualhosts
+  file:
+    dest: /etc/nginx/sites-enabled
+    state: absent
+
+- name: NginX | make directory site-enabled
+  file:
+    dest: /etc/nginx/sites-enabled
+    owner: root
+    group: root
+    mode: 0755
+    state: directory
+
+- name: NginX | config default nginx.conf
+  template:
+    src: nginx-web-default.j2
+    dest: /etc/nginx/sites-enabled/default
+    owner: root
+    group: root
+    mode: 0644
+  notify: 
+    - restart nginx
+
+- name: NginX | config web nginx.conf
+  template:
+    src: host-virtual.j2
+    dest: "/etc/nginx/sites-enabled/{{ item }}.local.conf"
+    owner: root
+    group: root
+    mode: 0644
+  with_items: "{{ virtualhosts }}"
+  notify:
+    - restart nginx
+
+- name: Hosts | Add default /etc/hosts file
+  template:
+    src: hosts.j2
+    dest: "/etc/hosts"
+    owner: root
+    group: root
+    mode: 0644
+
+- name: Add host to etc/hosts
+  lineinfile:
+      dest: /etc/hosts
+      line: "127.0.0.1      {{ item }}.local"
+      owner: root
+      state: present
+      insertafter: EOF
+      create: true
+  with_items: "{{ virtualhosts }}"
+
+- name: Add wordpress host to etc/hosts
+  lineinfile:
+    dest: /etc/hosts
+    line: "127.0.0.1      {{ item }}.local"
+    owner: root
+    state: present
+    insertafter: EOF
+  with_items: "{{ wordpresshosts }}"
+
+- name: Add wordpress host to etc/hosts
+  lineinfile:
+    dest: /etc/hosts
+    line: "127.0.0.1      {{ item }}.local"
+    owner: root
+    state: present
+    insertafter: EOF
+  with_items: "{{ laravelhosts }}"
+
+- name: NginX | Delete all virtualhosts
+  file:
+    dest: /etc/nginx/virtual-enabled
+    state: absent
+
+- name: NginX | make directory virtualhosts-enabled
+  file:
+    dest: /etc/nginx/virtual-enabled
+    owner: root
+    group: root
+    mode: 0755
+    state: directory
+
+- name: NginX | Config web nginx.conf
+  template:
+    src: nginx-magento.j2
+    dest: "/etc/nginx/virtual-enabled/{{ item }}"
+    owner: root
+    group: root
+    mode: 0644
+  with_items: "{{ virtualhosts }}"
+  notify:
+    - restart nginx
+
+- include: tweak.yml
+
+- name: Ulimit | Set ulimit for current user 
+  pam_limits:
+      domain: "{{ nginx_user }}"
+      limit_type: '-'
+      limit_item: nofile
+      value: 65355
+
+- name: NginX | config web nginx.conf
+  template:
+    src: nginx.conf.j2
+    dest: "/etc/nginx/nginx.conf"
+    owner: root
+    group: root
+    mode: 0644
+  notify: 
+    - restart nginx
+
+- name: NginX | install apache utilities
+  apt:
+    state: present
+    name: "apache2-utils"
+
+- name: NginX | Setup Password
+  shell: "htpasswd -cb /etc/nginx/.htpasswd samfriend 'admin@123'"
+
+- name: NginX | Add new user
+  shell: "htpasswd -b /etc/nginx/.htpasswd samisme 'Admin@123'"

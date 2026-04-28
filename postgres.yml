@@ -1,0 +1,5 @@
+- hosts: web
+  become_user: root
+  become: true
+  roles: 
+    - {role: postgres, tags: ['postgres']}
